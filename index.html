@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>lclika - غرفة المراسلة</title>
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Cairo', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a1f0a, #030a03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        /* ----- صندوق المحادثة الرئيسي ----- */
+        .chat-terminal {
+            width: 100%;
+            max-width: 820px;
+            height: 92vh;
+            max-height: 700px;
+            background: rgba(8, 20, 8, 0.85);
+            backdrop-filter: blur(4px);
+            border: 1.5px solid #2bff2b;
+            box-shadow: 0 0 35px #0f0, 0 0 15px #0f0 inset;
+            border-radius: 28px;
+            padding: 20px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.2s;
+        }
+
+        /* ----- الهيدر ----- */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #1f8f1f;
+            flex-wrap: wrap;
+        }
+
+        .header i {
+            font-size: 28px;
+            color: #0f0;
+            text-shadow: 0 0 18px #0f0;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #b3ffb3;
+            text-shadow: 0 0 18px #0f0;
+            flex: 1;
+        }
+
+        .online-badge {
+            background: #0f0;
+            color: #021102;
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 30px #0f0;
+        }
+
+        .online-badge i {
+            font-size: 14px;
+            color: #021102;
+        }
+
+        /* ----- منطقة الرسائل (الشاشة) ----- */
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            margin: 18px 0 14px;
+            padding-left: 6px;
+            padding-right: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        /* تنسيق شريط التمرير */
+        .messages-area::-webkit-scrollbar {
+            width: 6px;
+        }
+        .messages-area::-webkit-scrollbar-track {
+            background: #0a1a0a;
+            border-radius: 12px;
+        }
+        .messages-area::-webkit-scrollbar-thumb {
+            background: #2bff2b;
+            border-radius: 12px;
+            box-shadow: 0 0 12px #0f0;
+        }
+
+        /* ----- بطاقة الرسالة ----- */
+        .message {
+            background: rgba(10, 30, 10, 0.7);
+            border-right: 4px solid #0f0;
+            padding: 12px 18px;
+            border-radius: 12px 0 12px 12px;
+            box-shadow: 0 0 12px rgba(0, 255, 0, 0.15);
+            animation: fadeSlide 0.25s ease-out;
+            max-width: 92%;
+            align-self: flex-start;
+        }
+
+        .message.self {
+            align-self: flex-end;
+            border-right: 4px solid #6bff6b;
+            background: rgba(0, 40, 0, 0.6);
+            border-radius: 0 12px 12px 12px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.08);
+        }
+
+        .msg-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: #b0ffb0;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .msg-user i {
+            font-size: 16px;
+            color: #0f0;
+            width: 22px;
+            text-align: center;
+        }
+
+        .msg-time {
+            font-size: 0.7rem;
+            color: #5f9f5f;
+            margin-right: auto;
+            font-weight: 400;
+        }
+
+        .msg-text {
+            color: #d0f0d0;
+            line-height: 1.6;
+            word-break: break-word;
+            font-size: 1rem;
+            padding-right: 8px;
+        }
+
+        /* ----- رسالة النظام (دخول/خروج) ----- */
+        .system-msg {
+            text-align: center;
+            color: #3aa03a;
+            font-size: 0.85rem;
+            background: rgba(0, 30, 0, 0.5);
+            padding: 6px 12px;
+            border-radius: 40px;
+            align-self: center;
+            border: 1px solid #2a6a2a;
+            box-shadow: 0 0 12px #0f0;
+            width: fit-content;
+            max-width: 85%;
+        }
+
+        /* ----- منطقة الإدخال والأزرار ----- */
+        .input-panel {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            border-top: 1px solid #1f6a1f;
+            padding-top: 16px;
+        }
+
+        .input-panel input {
+            flex: 1;
+            min-width: 160px;
+            background: #071407;
+            border: 1.5px solid #0f0;
+            border-radius: 60px;
+            padding: 14px 22px;
+            font-size: 1rem;
+            color: #b3ffb3;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.15);
+            transition: 0.2s;
+        }
+
+        .input-panel input::placeholder {
+            color: #2a6a2a;
+            font-weight: 300;
+        }
+
+        .input-panel input:focus {
+            border-color: #6bff6b;
+            box-shadow: 0 0 30px #0f0;
+        }
+
+        .input-panel .btn {
+            background: #0a1a0a;
+            border: 1.5px solid #0f0;
+            color: #b3ffb3;
+            padding: 14px 22px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            box-shadow: 0 0 12px rgba(0, 255, 0, 0.2);
+        }
+
+        .input-panel .btn i {
+            font-size: 1.2rem;
+            color: #0f0;
+        }
+
+        .input-panel .btn:hover {
+            background: #0f0;
+            color: #021102;
+            box-shadow: 0 0 40px #0f0;
+            border-color: #8aff8a;
+        }
+
+        .input-panel .btn:hover i {
+            color: #021102;
+        }
+
+        /* ----- أنيميشن الرسائل ----- */
+        @keyframes fadeSlide {
+            0% { opacity: 0.3; transform: translateX(-10px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ----- متجاوب للجوال ----- */
+        @media (max-width: 550px) {
+            .chat-terminal { padding: 14px; max-height: 96vh; }
+            .header h1 { font-size: 1.3rem; }
+            .input-panel .btn { padding: 12px 16px; font-size: 0.95rem; }
+            .input-panel input { padding: 12px 16px; }
+            .online-badge { font-size: 0.7rem; padding: 2px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-terminal" id="app">
+        <!-- الهيدر -->
+        <div class="header">
+            <i class="fas fa-terminal"></i>
+            <h1>〈 lclika 〉</h1>
+            <span class="online-badge">
+                <i class="fas fa-circle"></i> 1 متصل
+            </span>
+        </div>
+
+        <!-- منطقة الرسائل -->
+        <div class="messages-area" id="msgContainer">
+            <!-- سيتم إضافة الرسائل ديناميكياً هنا -->
+        </div>
+
+        <!-- لوحة الإدخال -->
+        <div class="input-panel">
+            <input type="text" id="msgInput" placeholder="اكتب رسالتك السيبرانية..." autofocus />
+            <button class="btn" id="sendBtn">
+                <i class="fas fa-paper-plane"></i> إرسال
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ------------------------------------------------------------
+        //  lclika - غرفة محادثة بسيطة
+        //  الرسائل تُخزن في الذاكرة محلياً
+        // ------------------------------------------------------------
+
+        // عناصر DOM
+        const msgContainer = document.getElementById('msgContainer');
+        const msgInput = document.getElementById('msgInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // بيانات المحادثة (تخزين محلي)
+        let messages = [];
+
+        // أسماء مستخدمين عشوائية سيبرانية
+        const cyberNames = [
+            '0xNeon', 'Cipher_99', 'Ghost_Byte', 'Kernel_Panic',
+            'Matrix_21', 'Root_Access', 'Sudo_Cyber', 'Void_Walker',
+            'Zero_Cool', 'Hex_Master'
+        ];
+
+        // اسم المستخدم الحالي (يتغير كل جلسة)
+        let currentUser = getRandomName();
+
+        // دالة لاسم عشوائي
+        function getRandomName() {
+            return cyberNames[Math.floor(Math.random() * cyberNames.length)];
+        }
+
+        // دالة لإضافة رسالة إلى الواجهة
+        function renderMessage(message) {
+            const div = document.createElement('div');
+
+            // تحديد إذا كانت الرسالة مرسلة من المستخدم الحالي
+            const isSelf = message.user === currentUser;
+
+            if (message.type === 'system') {
+                div.className = 'system-msg';
+                div.textContent = `⚡ ${message.text}`;
+            } else {
+                div.className = `message ${isSelf ? 'self' : ''}`;
+                div.innerHTML = `
+                    <div class="msg-user">
+                        <i class="fas fa-user-astronaut"></i>
+                        <span>${message.user}</span>
+                        <span class="msg-time">${message.time}</span>
+                    </div>
+                    <div class="msg-text">${message.text}</div>
+                `;
+            }
+
+            msgContainer.appendChild(div);
+            // تمرير إلى الأسفل
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+        }
+
+        // دالة للحصول على الوقت الحالي (ساعة:دقيقة)
+        function getCurrentTime() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        // دالة لإضافة رسالة جديدة (نظام أو مستخدم)
+        function addMessage(text, user = null, type = 'user') {
+            const time = getCurrentTime();
+
+            let message;
+
+            if (type === 'system') {
+                message = {
+                    type: 'system',
+                    text: text,
+                    time: time,
+                };
+            } else {
+                // إذا لم يتم تحديد مستخدم، استخدم المستخدم الحالي
+                const sender = user || currentUser;
+                message = {
+                    type: 'user',
+                    user: sender,
+                    text: text,
+                    time: time,
+                };
+            }
+
+            messages.push(message);
+            renderMessage(message);
+
+            // إعادة تعيين حقل الإدخال
+            if (type !== 'system') {
+                msgInput.value = '';
+                msgInput.focus();
+            }
+        }
+
+        // ----- معالجة إرسال الرسالة -----
+        function handleSend() {
+            const text = msgInput.value.trim();
+            if (text === '') return;
+
+            // إضافة رسالة المستخدم
+            addMessage(text);
+        }
+
+        // ----- أحداث الأزرار والكيبورد -----
+        sendBtn.addEventListener('click', handleSend);
+        msgInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+
+        // ----- رسائل ترحيبية (نظام) -----
+        function initChat() {
+            // تنظيف أي رسائل سابقة
+            msgContainer.innerHTML = '';
+            messages = [];
+
+            // رسالة ترحيب (تم تعديلها وإزالة "مرحباً أيها الهاكر")
+            addMessage(`👾 تم الاتصال باسم: ${currentUser}`, null, 'system');
+            addMessage(`💬 اكتب رسالتك وستظهر للجميع (محاكاة محلية)`, null, 'system');
+
+            // إضافة رسالة تجريبية من مستخدم آخر
+            const randomFriend = getRandomName();
+            // نتأكد إنها مش نفس المستخدم
+            let friendName = randomFriend;
+            while (friendName === currentUser) {
+                friendName = getRandomName();
+            }
+            addMessage(`مرحباً، أنا ${friendName}، فلنخترق الصمت!`, friendName);
+        }
+
+        // بدء التشغيل
+        initChat();
+
+        // كل 25 ثانية نضيف رسالة "نظام" عشوائية لتوحي بالحيوية (اختياري)
+        setInterval(() => {
+            const cyberPhrases = [
+                '🛡️ جدار الحماية يعمل بامتياز',
+                '📡 تنشيط القناة المشفرة...',
+                '⚡ نبض الشبكة مستقر',
+                '🌐 تم تأمين الاتصال',
+                '🔐 مفتاح التشفير مُحدث'
+            ];
+            const phrase = cyberPhrases[Math.floor(Math.random() * cyberPhrases.length)];
+            addMessage(phrase, null, 'system');
+        }, 25000);
+    </script>
+</body>
+</html>
